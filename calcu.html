@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>实时数值计算器</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --hover-color: #45a049;
+            --error-color: #f44336;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 25px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        
+        .calculator {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+            outline: none;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+            background-color: #f5f5f5;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+        
+        .instructions {
+            margin-top: 25px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <h2>919P-050-18HP探头使用说明</h2>
+
+ <div class="instructions">
+        <strong>型号为919P-050-18P的功率计探头由于损坏后非原厂维修，因此有以下注意事项：</strong> <br>
+<strong>· </strong>注意此功率计的额定极限功率为50W，但由于维修所用的散射片散射效率不如原厂散射片，因此建议使用时读出值不要超过40W；<br>
+<strong>· </strong>对于一般精度的需求，功率计测得的实际值可以认为是读出值的0.775；<br>
+<strong>· </strong>面向有更高精度追求的同学，提供了五次多项式拟合，可以在下方输入读出值以得到实际值，也可以输入目标的实际值以得到应测得的读出值：
+
+    </div>
+
+
+  
+    <div class="calculator">
+        <div>
+            <label for="inputNumber">输入读出值（W）：</label>
+            <input 
+                type="number" 
+                id="inputNumber" 
+                required 
+                placeholder="有效范围0~20"
+                step="any"
+            >
+            <div id="status" class="status"></div>
+        </div>
+        
+        <div>
+            <label for="result">得到实际值（W）：</label>
+            <textarea readonly id="result"></textarea>
+        </div>
+    </div>
+
+  
+
+    <script>
+        // 获取DOM元素
+        const inputElement = document.getElementById('inputNumber');
+        const resultElement = document.getElementById('result');
+        const statusElement = document.getElementById('status');
+        
+        // 添加事件监听器 - 实时响应输入变化
+        inputElement.addEventListener('input', calculate);
+        
+        // 页面加载时自动聚焦到输入框
+        window.onload = function() {
+            inputElement.focus();
+        };
+        
+        // 计算函数
+        function calculate() {
+            // 获取输入值
+            const input = inputElement.value;
+            statusElement.textContent = "";
+            
+            // 输入为空时清除结果
+            if (input === "") {
+                resultElement.value = "";
+                return;
+            }
+            
+            // 验证输入是否为有效数字
+            const num = parseFloat(input);
+            if (isNaN(num)) {
+                statusElement.textContent = "❌ 错误：请输入有效的数值";
+                statusElement.style.color = "var(--error-color)";
+                resultElement.value = "";
+                return;
+            }
+            
+            try {
+                // 执行计算 (修改为您需要的计算公式)
+                // 当前公式为示例：五阶多项式
+                const result = 0.0000025511*num**5 - 0.00010763*num**4 + 
+                               0.0014788*num**3 - 0.0072106*num**2 + 
+                               0.78362*num - 0.00137944;
+                
+                // 显示计算结果
+                resultElement.value = `${result.toFixed(6)}`;
+                
+                statusElement.textContent = "✅ 计算成功！";
+                statusElement.style.color = "var(--primary-color)";
+                
+            } catch (error) {
+                statusElement.textContent = `❌ 计算错误: ${error.message}`;
+                statusElement.style.color = "var(--error-color)";
+                resultElement.value = "";
+            }
+        }
+    </script>
+</body>
+</html>
